@@ -2,6 +2,8 @@
 
 The browse controls are State / federal territory → **Nama tempat** (town / area) → Visit status. Changing the state clears the town selection. The location bubbles and browse category filter have been removed. Categories remain part of each saved place.
 
+The state filter lists each state or territory with a saved place once. Favourites, an open trip and Trash use their own places. **All states** clears the selection and includes places without a state. If the last place in a selected state moves out of the list, the state and town filters reset automatically. The add and edit form always offers all 16 choices.
+
 `public/js/locations.js` contains 447 state-specific town and district options across all 13 states and 3 federal territories. The same list supplies the save form's town suggestions. It is bundled with the offline app shell and does not require a location API call.
 
 ## Sources and attribution

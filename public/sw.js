@@ -1,4 +1,4 @@
-const CACHE = 'pika-shell-v5-malaysia-locations';
+const CACHE = 'pika-shell-v6-saved-states';
 const SHELL = ['/', '/index.html', '/styles.css', '/js/app.js', '/js/model.js', '/js/locations.js', '/js/store.js', '/js/sync.js', '/js/map-location.js', '/js/map-autofill.js', '/assets/pika-places-favicon-32.png', '/assets/pika-places-apple-touch-180.png', '/assets/pika-places-192.png', '/assets/pika-places-512.png', '/manifest.webmanifest'];
 self.addEventListener('install', event => { event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL))); });
 self.addEventListener('activate', event => {

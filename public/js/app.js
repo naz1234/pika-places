@@ -1,4 +1,4 @@
-import { CATEGORIES, DEFAULT_PLACE, MAX_FILE_BYTES, STATES, STATE_LABELS, mapLink, matchPlace, safeUrl, sourceName, stateForTown, townSuggestions } from './model.js';
+import { CATEGORIES, DEFAULT_PLACE, MAX_FILE_BYTES, STATES, STATE_LABELS, availableStates, mapLink, matchPlace, safeUrl, sourceName, stateForTown, townSuggestions } from './model.js';
 import { openStore } from './store.js';
 import { SyncEngine } from './sync.js';
 import { MapAutofill } from './map-autofill.js';
@@ -22,7 +22,6 @@ function mediaUrl(media) {
   return blobUrls.get(media.id);
 }
 function fillOptions(select, values, labels = {}) { for (const value of values) select.append(new Option(labels[value] || value, value)); }
-fillOptions($('state-filter'), STATES, STATE_LABELS);
 fillOptions($('place-form').elements.state, STATES, STATE_LABELS); fillOptions($('place-form').elements.category, CATEGORIES);
 const mapAutofill = new MapAutofill({
   fields: $('place-form').elements,
@@ -30,6 +29,23 @@ const mapAutofill = new MapAutofill({
   onStatus: (message, attribution = false) => { $('map-location-status').textContent = message; $('map-attribution').hidden = !attribution; }
 });
 
+function renderStateFilter() {
+  const select = $('state-filter');
+  const states = availableStates(records, filters);
+  // A sync, edit or removal can move the last place out of the selected state.
+  if (filters.state && !states.includes(filters.state)) {
+    filters.state = '';
+    filters.area = '';
+  }
+  const signature = JSON.stringify(states);
+  if (select.dataset.options !== signature) {
+    select.options.length = 1; // Keep the "All states" reset option.
+    fillOptions(select, states, STATE_LABELS);
+    select.dataset.options = signature;
+    select.disabled = states.length === 0;
+  }
+  if (select.value !== filters.state) select.value = filters.state;
+}
 function renderTownFilter() {
   const select = $('area-filter');
   const towns = townSuggestions(filters.state, records, { includeDeleted: filters.view === 'trash' });
@@ -85,6 +101,7 @@ function placeCard(place) {
   article.append(cover, body); return article;
 }
 function render() {
+  renderStateFilter();
   renderTownFilter();
   const pendingIds = new Set(records.flatMap(p => p.media.filter(m => m.pending).map(m => m.id)));
   for (const [key, value] of blobUrls) if (!pendingIds.has(key)) { URL.revokeObjectURL(value); blobUrls.delete(key); }
