@@ -200,7 +200,9 @@ h1{font-size:32px}
 .card-location{font-size:11px}
 .brand{gap:10px}
 .brand img{width:54px;height:54px}
-.filter-row select{font-size:11px;padding-left:7px}
+.filter-row select{font-size:11px;padding-inline:7px 4px}
+#area-filter{flex-grow:1.1}
+.filter-row select:disabled{cursor:default;opacity:.65}
 .sync-pill{font-size:10px;max-width:115px}
 .upload-box{padding:13px}
 .upload-box .upload-label{width:100%}

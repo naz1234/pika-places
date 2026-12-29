@@ -6,15 +6,21 @@ export const DEFAULT_PLACE = { title: '', source_url: '', state: '', area: '', c
 export const FIELD_LIMITS = { title: 120, source_url: 2048, state: 60, area: 80, category: 24, map_url: 2048, notes: 3000, status: 12, collection: 80 };
 export const MAX_FILE_BYTES = 25 * 1024 * 1024;
 const locationKey = value => (value || '').trim().toLowerCase();
+function uniqueTowns(values) {
+  const unique = new Map();
+  for (const value of values) {
+    const key = locationKey(value);
+    if (key && !unique.has(key)) unique.set(key, value.trim());
+  }
+  return [...unique.values()].sort((a, b) => a.localeCompare(b, 'en-MY'));
+}
+// The editor can suggest new towns that have never been saved.
 export function townSuggestions(state = '', places = [], { includeDeleted = false } = {}) {
   const defaults = state ? (TOWNS_BY_STATE[state] || []) : Object.values(TOWNS_BY_STATE).flat();
   const saved = places
     .filter(place => (includeDeleted || !place.deleted_at) && place.area && (!state || place.state === state))
-    .map(place => place.area.trim())
-    .filter(Boolean);
-  const unique = new Map();
-  for (const town of [...defaults, ...saved]) if (!unique.has(town.toLowerCase())) unique.set(town.toLowerCase(), town);
-  return [...unique.values()].sort((a, b) => a.localeCompare(b, 'en-MY'));
+    .map(place => place.area);
+  return uniqueTowns([...defaults, ...saved]);
 }
 export function stateForTown(value = '', places = []) {
   const town = locationKey(value);
@@ -48,13 +54,19 @@ function inPlaceView(place, view, collection) {
   if (view === 'favourites' && !place.favourite) return false;
   return !collection || place.collection === collection;
 }
-// Derive choices from the current list, not the active search or location filters.
+// Keep other saved options available while searching or changing a filter.
 export function availableStates(places, { view = 'saved', collection = '' } = {}) {
   const present = new Set();
   for (const place of places) {
     if (place.state && inPlaceView(place, view, collection)) present.add(locationKey(place.state));
   }
   return STATES.filter(state => present.has(locationKey(state)));
+}
+export function availableTowns(places, { state = '', view = 'saved', collection = '' } = {}) {
+  const stateKey = locationKey(state);
+  return uniqueTowns(places
+    .filter(place => inPlaceView(place, view, collection) && (!stateKey || locationKey(place.state) === stateKey))
+    .map(place => place.area));
 }
 export function matchPlace(place, { query = '', state = '', area = '', category = '', status = '', collection = '', view = 'saved' } = {}) {
   if (!inPlaceView(place, view, collection)) return false;

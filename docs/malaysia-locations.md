@@ -4,7 +4,9 @@ The browse controls are State / federal territory → **Nama tempat** (town / ar
 
 The state filter lists each state or territory with a saved place once. Favourites, an open trip and Trash use their own places. **All states** clears the selection and includes places without a state. If the last place in a selected state moves out of the list, the state and town filters reset automatically. The add and edit form always offers all 16 choices.
 
-`public/js/locations.js` contains 447 state-specific town and district options across all 13 states and 3 federal territories. The same list supplies the save form's town suggestions. It is bundled with the offline app shell and does not require a location API call.
+**Nama tempat** lists saved towns and areas in the selected state and current list. **All states** includes areas with no state assigned. Blank areas are skipped and duplicates appear once. If a selected town loses its last place, the town filter clears. When there are no saved towns, the filter is disabled and places with blank areas remain visible.
+
+The save form uses `public/js/locations.js` to suggest 447 state-specific towns and districts across all 13 states and 3 federal territories. The directory is bundled with the offline app shell and does not require a location API call.
 
 ## Sources and attribution
 
