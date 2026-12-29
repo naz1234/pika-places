@@ -1,4 +1,4 @@
-import { CATEGORIES, DEFAULT_PLACE, MAX_FILE_BYTES, STATES, STATE_LABELS, availableStates, mapLink, matchPlace, safeUrl, sourceName, stateForTown, townSuggestions } from './model.js';
+import { CATEGORIES, DEFAULT_PLACE, MAX_FILE_BYTES, STATES, STATE_LABELS, availableStates, availableTowns, mapLink, matchPlace, safeUrl, sourceName, stateForTown, townSuggestions } from './model.js';
 import { openStore } from './store.js';
 import { SyncEngine } from './sync.js';
 import { MapAutofill } from './map-autofill.js';
@@ -48,15 +48,19 @@ function renderStateFilter() {
 }
 function renderTownFilter() {
   const select = $('area-filter');
-  const towns = townSuggestions(filters.state, records, { includeDeleted: filters.view === 'trash' });
-  // Keep the selection stable if its final saved place disappears during a sync.
-  if (filters.area && !towns.includes(filters.area)) towns.push(filters.area);
+  const towns = availableTowns(records, filters);
+  // Keep a surviving spelling after sync, or clear the town if its last place moved.
+  if (filters.area) {
+    const key = filters.area.toLowerCase();
+    filters.area = towns.find(town => town.toLowerCase() === key) || '';
+  }
   const signature = JSON.stringify(towns);
   if (select.dataset.options !== signature) {
     select.replaceChildren(new Option('Nama tempat', ''), ...towns.map(town => new Option(town, town)));
     select.dataset.options = signature;
+    select.disabled = towns.length === 0;
   }
-  select.value = filters.area;
+  if (select.value !== filters.area) select.value = filters.area;
 }
 function renderTownSuggestions() {
   const state = $('place-form').elements.state.value;
