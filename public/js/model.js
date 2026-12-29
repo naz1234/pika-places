@@ -43,11 +43,23 @@ export function safeUrl(value) {
 export function mapLink(place) {
   return safeUrl(place.map_url) || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([place.title, place.area, place.state, 'Malaysia'].filter(Boolean).join(', '))}`;
 }
-export function matchPlace(place, { query = '', state = '', area = '', category = '', status = '', collection = '', view = 'saved' } = {}) {
+function inPlaceView(place, view, collection) {
   if (view === 'trash' ? !place.deleted_at : !!place.deleted_at) return false;
   if (view === 'favourites' && !place.favourite) return false;
+  return !collection || place.collection === collection;
+}
+// Derive choices from the current list, not the active search or location filters.
+export function availableStates(places, { view = 'saved', collection = '' } = {}) {
+  const present = new Set();
+  for (const place of places) {
+    if (place.state && inPlaceView(place, view, collection)) present.add(locationKey(place.state));
+  }
+  return STATES.filter(state => present.has(locationKey(state)));
+}
+export function matchPlace(place, { query = '', state = '', area = '', category = '', status = '', collection = '', view = 'saved' } = {}) {
+  if (!inPlaceView(place, view, collection)) return false;
   const haystack = [place.title, place.area, place.state, place.notes, place.category, place.collection, sourceName(place.source_url)].join(' ').toLowerCase();
-  return (!query || haystack.includes(query.toLowerCase())) && (!state || locationKey(place.state) === locationKey(state)) && (!area || locationKey(place.area) === locationKey(area)) && (!category || place.category === category) && (!status || place.status === status) && (!collection || place.collection === collection);
+  return (!query || haystack.includes(query.toLowerCase())) && (!state || locationKey(place.state) === locationKey(state)) && (!area || locationKey(place.area) === locationKey(area)) && (!category || place.category === category) && (!status || place.status === status);
 }
 // Project the durable cloud snapshot plus unacknowledged local jobs. Never send a whole list back.
 export function projectPlaces(records, jobs) {
